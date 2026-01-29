@@ -90,3 +90,24 @@ packages/
   shared/
   telemetry/
 ```
+## Frontend (Next.js)
+
+The frontend lives in `apps/frontend` and consumes the dashboard endpoints.
+
+Run with Docker:
+
+```powershell
+docker compose up --build
+```
+
+Or locally:
+
+```powershell
+cd apps/frontend
+npm install
+npm run dev
+```
+
+Environment:
+
+- `API_BASE_URL` (default: `http://localhost:3001`)

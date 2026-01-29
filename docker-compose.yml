@@ -27,10 +27,20 @@ services:
 
   # Placeholder for frontend service to be implemented in later phases
   frontend:
-    image: node:18
-    command: echo "Frontend to be implemented in phase 5"
+    build:
+      context: .
+      dockerfile: apps/frontend/Dockerfile
+    depends_on:
+      - backend
+    environment:
+      - API_BASE_URL=http://backend:3001
     ports:
       - "3000:3000"
+    volumes:
+      - ./:/usr/src/app
+      - /usr/src/app/apps/frontend/node_modules
+    working_dir: /usr/src/app/apps/frontend
+    command: npm run dev
 
 volumes:
   mongo-data:
