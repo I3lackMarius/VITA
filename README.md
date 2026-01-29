@@ -52,6 +52,24 @@ Example:
 Invoke-RestMethod http://localhost:3001/api/v1/dashboard/finance-snapshot
 ```
 
+## Personal API
+
+Base path: `/api/v1/personal`
+
+Endpoints:
+
+- `GET /state`
+- `POST /checkins`
+- `GET /habits`
+- `POST /habits`
+- `POST /habits/:id/logs`
+
+Example:
+
+```powershell
+Invoke-RestMethod http://localhost:3001/api/v1/personal/state
+```
+
 ## Environment variables
 
 Backend:

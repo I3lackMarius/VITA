@@ -5,6 +5,7 @@ import { eventBus } from './eventBus';
 import { kpiJobRunner } from './kpi/jobRunner';
 import dashboardRouter from './dashboard/dashboardRoutes';
 import { systemJobRunner } from './system/systemJobRunner';
+import personalRouter from './personal/personalRoutes';
 // Import telemetry setup from packages. During development ts-node will
 // transpile the TypeScript source on the fly.
 import { startTelemetry } from '../../../packages/telemetry/src/index';
@@ -30,6 +31,7 @@ async function bootstrap() {
   });
 
   app.use('/api/v1/dashboard', dashboardRouter);
+  app.use('/api/v1/personal', personalRouter);
 
   // Example route that triggers an event when a transaction is created. In a
   // real application these routes would be organized by domain.

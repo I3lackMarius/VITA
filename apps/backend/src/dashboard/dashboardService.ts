@@ -5,6 +5,7 @@ import { GoalModel } from '../models/goals';
 import { SystemInsightModel } from '../models/system';
 import { SystemInsightRecordModel } from '../models/systemInsightRecord';
 import { AlertModel } from '../models/alert';
+import { getPersonalStateSnapshot } from '../personal/personalService';
 import { KPI_KEYS } from '../../../../packages/shared/src/index';
 import { diffInDays, endOfMonth, formatDate, getIsoWeekString, startOfMonth } from '../utils/date';
 
@@ -299,11 +300,7 @@ export async function getGoalProgress(): Promise<GoalProgressResponse> {
 export async function getPersonalState(): Promise<PersonalStateResponse> {
   return tracer.startActiveSpan('dashboard.personal_state.load', async (span) => {
     try {
-      return {
-        energy: 0,
-        habit: { name: 'N/A', doneToday: false },
-        focusScore: 0
-      };
+      return await getPersonalStateSnapshot();
     } finally {
       span.end();
     }
