@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { asyncHandler } from '../utils/asyncHandler';
+import { sendError, sendSuccess } from '../utils/apiResponse';
 import { FinanceModel } from '../models/finance';
 import { eventBus } from '../eventBus';
 import { endOfMonth, startOfMonth } from '../utils/date';
@@ -19,10 +20,10 @@ router.post(
   asyncHandler(async (req, res) => {
     const { amount, category, type, timestamp } = req.body ?? {};
     if (!Number.isFinite(amount) || typeof category !== 'string') {
-      return res.status(400).json({ error: 'amount and category are required' });
+      return sendError(res, 400, 'amount and category are required');
     }
     if (type !== 'income' && type !== 'expense') {
-      return res.status(400).json({ error: 'type must be income or expense' });
+      return sendError(res, 400, 'type must be income or expense');
     }
 
     const ts = parseDateInput(timestamp) ?? new Date();
@@ -34,7 +35,7 @@ router.post(
     });
 
     eventBus.emitEvent({ type: 'finance:transactionCreated', payload: transaction });
-    res.status(201).json(transaction);
+    sendSuccess(res, transaction, 201);
   })
 );
 
@@ -59,7 +60,7 @@ router.get(
       .sort({ timestamp: -1 })
       .limit(Number.isFinite(limitValue) ? Math.min(limitValue, 200) : 50)
       .lean();
-    res.json({ transactions });
+    sendSuccess(res, { transactions });
   })
 );
 
@@ -103,7 +104,7 @@ router.get(
       }
     }
 
-    res.json({
+    sendSuccess(res, {
       range,
       income,
       expense,

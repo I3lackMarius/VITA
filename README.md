@@ -36,6 +36,16 @@ Invoke-RestMethod http://localhost:3001/health
 
 Base path: `/api/v1/dashboard`
 
+Response format:
+
+```json
+{ "ok": true, "data": { ... } }
+```
+
+```json
+{ "ok": false, "error": { "message": "..." } }
+```
+
 Endpoints:
 
 - `GET /status`

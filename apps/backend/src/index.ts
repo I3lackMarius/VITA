@@ -1,4 +1,4 @@
-import express from 'express';
+import express, { NextFunction, Request, Response } from 'express';
 import mongoose from 'mongoose';
 import dotenv from 'dotenv';
 import { kpiJobRunner } from './kpi/jobRunner';
@@ -8,6 +8,7 @@ import personalRouter from './personal/personalRoutes';
 import financeRouter from './finance/financeRoutes';
 import taskRouter from './tasks/taskRoutes';
 import goalRouter from './goals/goalRoutes';
+import { sendError, sendSuccess } from './utils/apiResponse';
 // Import telemetry setup from packages. During development ts-node will
 // transpile the TypeScript source on the fly.
 import { startTelemetry } from '../../../packages/telemetry/src/index';
@@ -29,7 +30,7 @@ async function bootstrap() {
 
   // Register simple health endpoint
   app.get('/health', (_req, res) => {
-    res.json({ status: 'ok' });
+    sendSuccess(res, { status: 'ok' });
   });
 
   app.use('/api/v1/dashboard', dashboardRouter);
@@ -41,6 +42,15 @@ async function bootstrap() {
   // Start KPI scheduled jobs
   kpiJobRunner.startScheduledJobs();
   systemJobRunner.startScheduledJobs();
+
+  app.use((_req, res) => {
+    sendError(res, 404, 'Not Found');
+  });
+
+  app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
+    console.error('[backend] Unhandled error', err);
+    sendError(res, 500, 'Internal Server Error');
+  });
 
   const port = parseInt(process.env.PORT || '3001', 10);
   app.listen(port, () => {

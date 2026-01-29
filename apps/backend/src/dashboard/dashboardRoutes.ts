@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { trace } from '@opentelemetry/api';
 import { asyncHandler } from '../utils/asyncHandler';
+import { sendSuccess } from '../utils/apiResponse';
 import {
   getDashboardStatus,
   getFinanceSnapshot,
@@ -19,7 +20,7 @@ router.get(
     await tracer.startActiveSpan('dashboard.status', async (span) => {
       try {
         const payload = await getDashboardStatus();
-        res.json(payload);
+        sendSuccess(res, payload);
       } finally {
         span.end();
       }
@@ -35,7 +36,7 @@ router.get(
       try {
         span.setAttribute('range', range);
         const payload = await getFinanceSnapshot(range);
-        res.json(payload);
+        sendSuccess(res, payload);
       } finally {
         span.end();
       }
@@ -49,7 +50,7 @@ router.get(
     await tracer.startActiveSpan('dashboard.tasks_focus', async (span) => {
       try {
         const payload = await getTasksFocus();
-        res.json(payload);
+        sendSuccess(res, payload);
       } finally {
         span.end();
       }
@@ -63,7 +64,7 @@ router.get(
     await tracer.startActiveSpan('dashboard.goal_progress', async (span) => {
       try {
         const payload = await getGoalProgress();
-        res.json(payload);
+        sendSuccess(res, payload);
       } finally {
         span.end();
       }
@@ -77,7 +78,7 @@ router.get(
     await tracer.startActiveSpan('dashboard.personal_state', async (span) => {
       try {
         const payload = await getPersonalState();
-        res.json(payload);
+        sendSuccess(res, payload);
       } finally {
         span.end();
       }
@@ -96,7 +97,7 @@ router.get(
           span.setAttribute('windowDays', windowDays);
         }
         const payload = await getSystemInsights(windowDays);
-        res.json(payload);
+        sendSuccess(res, payload);
       } finally {
         span.end();
       }
@@ -124,7 +125,7 @@ router.get(
           getPersonalState(),
           getSystemInsights(windowDays)
         ]);
-        res.json({ status, finance, tasks, goals, personal, system });
+        sendSuccess(res, { status, finance, tasks, goals, personal, system });
       } finally {
         span.end();
       }

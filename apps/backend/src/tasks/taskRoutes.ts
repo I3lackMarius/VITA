@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { asyncHandler } from '../utils/asyncHandler';
+import { sendError, sendSuccess } from '../utils/apiResponse';
 import { TaskModel } from '../models/tasks';
 import { eventBus } from '../eventBus';
 
@@ -10,7 +11,7 @@ router.post(
   asyncHandler(async (req, res) => {
     const { title, description, dueDate } = req.body ?? {};
     if (typeof title !== 'string' || title.trim().length === 0) {
-      return res.status(400).json({ error: 'title is required' });
+      return sendError(res, 400, 'title is required');
     }
     const task = await TaskModel.create({
       title: title.trim(),
@@ -18,7 +19,7 @@ router.post(
       dueDate: typeof dueDate === 'string' ? new Date(dueDate) : undefined
     });
     eventBus.emitEvent({ type: 'tasks:taskCreated', payload: task });
-    res.status(201).json(task);
+    sendSuccess(res, task, 201);
   })
 );
 
@@ -35,7 +36,7 @@ router.get(
       .sort({ dueDate: 1, createdAt: -1 })
       .limit(Number.isFinite(limitValue) ? Math.min(limitValue, 200) : 50)
       .lean();
-    res.json({ tasks });
+    sendSuccess(res, { tasks });
   })
 );
 
@@ -61,10 +62,10 @@ router.patch(
 
     const task = await TaskModel.findByIdAndUpdate(id, updates, { new: true });
     if (!task) {
-      return res.status(404).send();
+      return sendError(res, 404, 'task not found');
     }
     eventBus.emitEvent({ type: 'tasks:taskUpdated', payload: task });
-    res.json(task);
+    sendSuccess(res, task);
   })
 );
 

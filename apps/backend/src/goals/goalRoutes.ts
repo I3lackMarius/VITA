@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { asyncHandler } from '../utils/asyncHandler';
+import { sendError, sendSuccess } from '../utils/apiResponse';
 import { GoalModel } from '../models/goals';
 import { eventBus } from '../eventBus';
 
@@ -10,13 +11,13 @@ router.post(
   asyncHandler(async (req, res) => {
     const { name, targetValue, currentValue, category } = req.body ?? {};
     if (typeof name !== 'string' || name.trim().length === 0) {
-      return res.status(400).json({ error: 'name is required' });
+      return sendError(res, 400, 'name is required');
     }
     if (!Number.isFinite(targetValue)) {
-      return res.status(400).json({ error: 'targetValue is required' });
+      return sendError(res, 400, 'targetValue is required');
     }
     if (typeof category !== 'string' || category.trim().length === 0) {
-      return res.status(400).json({ error: 'category is required' });
+      return sendError(res, 400, 'category is required');
     }
 
     const goal = await GoalModel.create({
@@ -26,7 +27,7 @@ router.post(
       category: category.trim()
     });
     eventBus.emitEvent({ type: 'goals:goalCreated', payload: goal });
-    res.status(201).json(goal);
+    sendSuccess(res, goal, 201);
   })
 );
 
@@ -34,7 +35,7 @@ router.get(
   '/',
   asyncHandler(async (_req, res) => {
     const goals = await GoalModel.find().sort({ createdAt: -1 }).lean();
-    res.json({ goals });
+    sendSuccess(res, { goals });
   })
 );
 
@@ -44,7 +45,7 @@ router.patch(
     const { id } = req.params;
     const { currentValue } = req.body ?? {};
     if (!Number.isFinite(currentValue)) {
-      return res.status(400).json({ error: 'currentValue is required' });
+      return sendError(res, 400, 'currentValue is required');
     }
     const goal = await GoalModel.findByIdAndUpdate(
       id,
@@ -52,10 +53,10 @@ router.patch(
       { new: true }
     );
     if (!goal) {
-      return res.status(404).send();
+      return sendError(res, 404, 'goal not found');
     }
     eventBus.emitEvent({ type: 'goals:goalUpdated', payload: goal });
-    res.json(goal);
+    sendSuccess(res, goal);
   })
 );
 

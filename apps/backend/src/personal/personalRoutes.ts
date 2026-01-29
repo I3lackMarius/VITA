@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { asyncHandler } from '../utils/asyncHandler';
+import { sendError, sendSuccess } from '../utils/apiResponse';
 import {
   createHabit,
   getPersonalStateSnapshot,
@@ -14,7 +15,7 @@ router.get(
   '/state',
   asyncHandler(async (_req, res) => {
     const payload = await getPersonalStateSnapshot();
-    res.json(payload);
+    sendSuccess(res, payload);
   })
 );
 
@@ -23,7 +24,7 @@ router.post(
   asyncHandler(async (req, res) => {
     const { energy, focusScore, note, date } = req.body ?? {};
     if (!Number.isFinite(energy) || !Number.isFinite(focusScore)) {
-      return res.status(400).json({ error: 'energy and focusScore are required numbers' });
+      return sendError(res, 400, 'energy and focusScore are required numbers');
     }
     const payload = await recordDailyCheckIn({
       energy: Number(energy),
@@ -31,7 +32,7 @@ router.post(
       note: typeof note === 'string' ? note : undefined,
       date: typeof date === 'string' ? date : undefined
     });
-    res.status(201).json(payload);
+    sendSuccess(res, payload, 201);
   })
 );
 
@@ -39,7 +40,7 @@ router.get(
   '/habits',
   asyncHandler(async (_req, res) => {
     const habits = await listHabits();
-    res.json({ habits });
+    sendSuccess(res, { habits });
   })
 );
 
@@ -48,10 +49,14 @@ router.post(
   asyncHandler(async (req, res) => {
     const { name } = req.body ?? {};
     if (typeof name !== 'string' || name.trim().length === 0) {
-      return res.status(400).json({ error: 'name is required' });
+      return sendError(res, 400, 'name is required');
     }
     const habit = await createHabit(name.trim());
-    res.status(201).json({ id: habit._id.toString(), name: habit.name, isActive: habit.isActive });
+    sendSuccess(
+      res,
+      { id: habit._id.toString(), name: habit.name, isActive: habit.isActive },
+      201
+    );
   })
 );
 
@@ -61,14 +66,14 @@ router.post(
     const { id } = req.params;
     const { done, date } = req.body ?? {};
     if (typeof done !== 'boolean') {
-      return res.status(400).json({ error: 'done must be boolean' });
+      return sendError(res, 400, 'done must be boolean');
     }
     const log = await logHabit({
       habitId: id,
       done,
       date: typeof date === 'string' ? date : undefined
     });
-    res.status(201).json(log);
+    sendSuccess(res, log, 201);
   })
 );
 
