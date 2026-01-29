@@ -3,6 +3,8 @@ import mongoose from 'mongoose';
 import dotenv from 'dotenv';
 import { eventBus } from './eventBus';
 import { kpiJobRunner } from './kpi/jobRunner';
+import dashboardRouter from './dashboard/dashboardRoutes';
+import { systemJobRunner } from './system/systemJobRunner';
 // Import telemetry setup from packages. During development ts-node will
 // transpile the TypeScript source on the fly.
 import { startTelemetry } from '../../../packages/telemetry/src/index';
@@ -26,6 +28,8 @@ async function bootstrap() {
   app.get('/health', (_req, res) => {
     res.json({ status: 'ok' });
   });
+
+  app.use('/api/v1/dashboard', dashboardRouter);
 
   // Example route that triggers an event when a transaction is created. In a
   // real application these routes would be organized by domain.
@@ -62,6 +66,7 @@ async function bootstrap() {
 
   // Start KPI scheduled jobs
   kpiJobRunner.startScheduledJobs();
+  systemJobRunner.startScheduledJobs();
 
   const port = parseInt(process.env.PORT || '3001', 10);
   app.listen(port, () => {

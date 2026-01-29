@@ -1,0 +1,92 @@
+# VITA
+
+Backend + telemetry monorepo for the VITA project.
+
+## What's included
+
+- **Backend API** (Node.js/Express + MongoDB)
+- **Shared package** for common types/constants
+- **Telemetry package** (OpenTelemetry SDK + Prometheus exporter)
+- **Docker Compose** for local development
+
+## Quick start (Docker)
+
+From the repo root:
+
+```powershell
+# rebuild everything and start
+
+docker compose down -v
+docker compose up --build
+```
+
+Services:
+
+- **Backend**: http://localhost:3001
+- **MongoDB**: mongodb://localhost:27017
+- **Frontend**: placeholder container (exits immediately)
+
+Health check:
+
+```powershell
+Invoke-RestMethod http://localhost:3001/health
+```
+
+## Dashboard API
+
+Base path: `/api/v1/dashboard`
+
+Endpoints:
+
+- `GET /status`
+- `GET /finance-snapshot?range=MTD|YTD`
+- `GET /tasks-focus`
+- `GET /goal-progress`
+- `GET /personal-state`
+- `GET /system-insights?window=7`
+- `GET /homepage?range=MTD&window=7`
+
+Example:
+
+```powershell
+Invoke-RestMethod http://localhost:3001/api/v1/dashboard/finance-snapshot
+```
+
+## Environment variables
+
+Backend:
+
+- `MONGO_URL` (default: `mongodb://mongo:27017/vita`)
+
+Telemetry (optional):
+
+- `OTEL_EXPORTER_OTLP_ENDPOINT` (default: `http://tempo:4318/v1/traces`)
+- `OTEL_METRICS_EXPORTER_PORT` (default: `9464`)
+
+## Dev notes
+
+- The backend runs in **dev mode** via `nodemon` + `ts-node` when started by Docker Compose.
+- The telemetry package is installed during Docker build so the backend can import it directly.
+- There is no root `package.json`; install dependencies per-package if you want to run without Docker.
+
+## Useful commands
+
+```powershell
+# View backend logs
+
+docker compose logs -f backend
+
+# Stop and remove everything
+
+docker compose down -v
+```
+
+## Project structure
+
+```
+apps/
+  backend/
+packages/
+  shared/
+  telemetry/
+```
