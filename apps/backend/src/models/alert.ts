@@ -1,5 +1,5 @@
 import mongoose, { Document, Schema } from 'mongoose';
-import { AlertCode } from '../../../packages/shared/src/index';
+import { AlertCode } from '../../../../packages/shared/src/index';
 
 export type AlertSeverity = 'low' | 'medium' | 'high';
 export type AlertStatus = 'active' | 'resolved';

@@ -5,7 +5,7 @@ import { GoalModel } from '../models/goals';
 import { SystemInsightModel } from '../models/system';
 import { SystemInsightRecordModel } from '../models/systemInsightRecord';
 import { AlertModel } from '../models/alert';
-import { KPI_KEYS } from '../../../packages/shared/src/index';
+import { KPI_KEYS } from '../../../../packages/shared/src/index';
 import { diffInDays, endOfMonth, formatDate, getIsoWeekString, startOfMonth } from '../utils/date';
 
 type SystemStatus = 'green' | 'yellow' | 'red';
@@ -107,7 +107,7 @@ async function aggregateFinanceTotals(match: Record<string, unknown>) {
   return { income, expense };
 }
 
-function computePriority(dueDate?: Date) {
+function computePriority(dueDate?: Date): 'low' | 'medium' | 'high' {
   if (!dueDate) {
     return 'low';
   }
@@ -333,9 +333,9 @@ export async function getSystemInsights(windowDays?: number): Promise<SystemInsi
           : latest.usage?.actionsCount ?? {};
 
       const byDomain =
-        latest.errors?.byDomain && latest.errors.byDomain instanceof Map
-          ? Object.fromEntries(latest.errors.byDomain)
-          : latest.errors?.byDomain ?? {};
+        latest.errorStats?.byDomain && latest.errorStats.byDomain instanceof Map
+          ? Object.fromEntries(latest.errorStats.byDomain)
+          : latest.errorStats?.byDomain ?? {};
 
       return {
         usage: {
@@ -347,7 +347,7 @@ export async function getSystemInsights(windowDays?: number): Promise<SystemInsi
           slowOperations: latest.performance?.slowOperations ?? []
         },
         errors: {
-          count: latest.errors?.count ?? 0,
+          count: latest.errorStats?.count ?? 0,
           byDomain
         }
       };

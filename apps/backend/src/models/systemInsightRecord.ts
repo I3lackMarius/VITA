@@ -11,7 +11,7 @@ export interface SystemInsightRecord extends Document {
     homepageP95Ms: number | null;
     slowOperations: string[];
   };
-  errors: {
+  errorStats: {
     count: number;
     byDomain: Record<string, number>;
   };
@@ -28,7 +28,7 @@ const SystemInsightRecordSchema = new Schema<SystemInsightRecord>({
     homepageP95Ms: { type: Number, default: null },
     slowOperations: { type: [String], default: [] }
   },
-  errors: {
+  errorStats: {
     count: { type: Number, default: 0 },
     byDomain: { type: Map, of: Number, default: {} }
   }

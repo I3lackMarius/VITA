@@ -9,6 +9,14 @@ const tracer = trace.getTracer('system-insights-service');
 
 type SectionCount = { section: string; count: number };
 
+function sanitizeKeys(input: Record<string, number>) {
+  const sanitized: Record<string, number> = {};
+  for (const [key, value] of Object.entries(input)) {
+    sanitized[key.replace(/\./g, '_')] = value;
+  }
+  return sanitized;
+}
+
 function pickTopSections(counts: SectionCount[], limit = 3) {
   return counts
     .filter((entry) => entry.count > 0)
@@ -36,11 +44,11 @@ export async function generateSystemInsights(windowDays = 7) {
         { section: 'goals', count: goalsCount }
       ];
 
-      const actionsCount: Record<string, number> = {
-        'finance.transactions': financeCount,
-        'tasks.created': tasksCount,
-        'goals.updated': goalsCount
-      };
+      const actionsCount: Record<string, number> = sanitizeKeys({
+        finance_transactions: financeCount,
+        tasks_created: tasksCount,
+        goals_updated: goalsCount
+      });
 
       const byDomain: Record<string, number> = {};
       for (const alert of activeAlerts) {
@@ -58,7 +66,7 @@ export async function generateSystemInsights(windowDays = 7) {
           homepageP95Ms: null,
           slowOperations: []
         },
-        errors: {
+        errorStats: {
           count: activeAlerts.length,
           byDomain
         }

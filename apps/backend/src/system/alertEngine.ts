@@ -3,7 +3,7 @@ import { AlertModel } from '../models/alert';
 import { TaskModel } from '../models/tasks';
 import { SystemInsightModel } from '../models/system';
 import { SystemInsightRecordModel } from '../models/systemInsightRecord';
-import { ALERT_CODES, KPI_KEYS } from '../../../packages/shared/src/index';
+import { ALERT_CODES, KPI_KEYS } from '../../../../packages/shared/src/index';
 
 const tracer = trace.getTracer('alert-engine');
 
@@ -61,7 +61,7 @@ export async function evaluateAlerts() {
 
       const financeActive = income > 0 && expense > income * 1.05;
       const tasksActive = overdueTasks > 0;
-      const systemErrors = latestSystemInsight?.errors?.count ?? 0;
+      const systemErrors = latestSystemInsight?.errorStats?.count ?? 0;
       const systemActive = systemErrors > 0;
 
       const definitions: AlertDefinition[] = [
