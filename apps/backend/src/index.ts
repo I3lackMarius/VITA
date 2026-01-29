@@ -9,6 +9,8 @@ import financeRouter from './finance/financeRoutes';
 import taskRouter from './tasks/taskRoutes';
 import goalRouter from './goals/goalRoutes';
 import { sendError, sendSuccess } from './utils/apiResponse';
+import { requireApiKey } from './middleware/auth';
+import alertRouter from './system/alertRoutes';
 // Import telemetry setup from packages. During development ts-node will
 // transpile the TypeScript source on the fly.
 import { startTelemetry } from '../../../packages/telemetry/src/index';
@@ -33,11 +35,13 @@ async function bootstrap() {
     sendSuccess(res, { status: 'ok' });
   });
 
+  app.use('/api/v1', requireApiKey);
   app.use('/api/v1/dashboard', dashboardRouter);
   app.use('/api/v1/personal', personalRouter);
   app.use('/api/v1/finance', financeRouter);
   app.use('/api/v1/tasks', taskRouter);
   app.use('/api/v1/goals', goalRouter);
+  app.use('/api/v1/alerts', alertRouter);
 
   // Start KPI scheduled jobs
   kpiJobRunner.startScheduledJobs();

@@ -33,9 +33,34 @@ router.post(
 
 router.get(
   '/',
-  asyncHandler(async (_req, res) => {
-    const goals = await GoalModel.find().sort({ createdAt: -1 }).lean();
-    sendSuccess(res, { goals });
+  asyncHandler(async (req, res) => {
+    const { category, limit, page } = req.query;
+    const match: Record<string, unknown> = {};
+    if (typeof category === 'string' && category.trim().length > 0) {
+      match.category = category.trim();
+    }
+    const limitValue = typeof limit === 'string' ? Number.parseInt(limit, 10) : 50;
+    const pageValue = typeof page === 'string' ? Number.parseInt(page, 10) : 1;
+    const safeLimit = Number.isFinite(limitValue) ? Math.min(Math.max(limitValue, 1), 200) : 50;
+    const safePage = Number.isFinite(pageValue) ? Math.max(pageValue, 1) : 1;
+    const skip = (safePage - 1) * safeLimit;
+    const [goals, total] = await Promise.all([
+      GoalModel.find(match)
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(safeLimit)
+        .lean(),
+      GoalModel.countDocuments(match)
+    ]);
+    sendSuccess(res, {
+      goals,
+      meta: {
+        page: safePage,
+        limit: safeLimit,
+        total,
+        pages: Math.ceil(total / safeLimit)
+      }
+    });
   })
 );
 

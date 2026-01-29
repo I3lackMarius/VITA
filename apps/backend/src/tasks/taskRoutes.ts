@@ -26,17 +26,42 @@ router.post(
 router.get(
   '/',
   asyncHandler(async (req, res) => {
-    const { completed, limit } = req.query;
+    const { completed, limit, page, dueFrom, dueTo, search } = req.query;
     const match: Record<string, unknown> = {};
     if (completed === 'true' || completed === 'false') {
       match.completed = completed === 'true';
     }
+    if (typeof search === 'string' && search.trim().length > 0) {
+      match.title = { $regex: search.trim(), $options: 'i' };
+    }
+    if (typeof dueFrom === 'string' || typeof dueTo === 'string') {
+      match.dueDate = {
+        ...(typeof dueFrom === 'string' ? { $gte: new Date(dueFrom) } : {}),
+        ...(typeof dueTo === 'string' ? { $lte: new Date(dueTo) } : {})
+      };
+    }
     const limitValue = typeof limit === 'string' ? Number.parseInt(limit, 10) : 50;
-    const tasks = await TaskModel.find(match)
-      .sort({ dueDate: 1, createdAt: -1 })
-      .limit(Number.isFinite(limitValue) ? Math.min(limitValue, 200) : 50)
-      .lean();
-    sendSuccess(res, { tasks });
+    const pageValue = typeof page === 'string' ? Number.parseInt(page, 10) : 1;
+    const safeLimit = Number.isFinite(limitValue) ? Math.min(Math.max(limitValue, 1), 200) : 50;
+    const safePage = Number.isFinite(pageValue) ? Math.max(pageValue, 1) : 1;
+    const skip = (safePage - 1) * safeLimit;
+    const [tasks, total] = await Promise.all([
+      TaskModel.find(match)
+        .sort({ dueDate: 1, createdAt: -1 })
+        .skip(skip)
+        .limit(safeLimit)
+        .lean(),
+      TaskModel.countDocuments(match)
+    ]);
+    sendSuccess(res, {
+      tasks,
+      meta: {
+        page: safePage,
+        limit: safeLimit,
+        total,
+        pages: Math.ceil(total / safeLimit)
+      }
+    });
   })
 );
 

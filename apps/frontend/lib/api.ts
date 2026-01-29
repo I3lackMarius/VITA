@@ -8,9 +8,11 @@ type ApiResponse<T> = { ok: true; data: T } | { ok: false; error: { message: str
 
 export async function fetchDashboard<T>(path: string, options?: FetchOptions) {
   try {
+    const apiKey = process.env.API_KEY;
     const res = await fetch(`${API_BASE}${path}`, {
       cache: 'no-store',
-      next: { revalidate: options?.revalidate ?? 0 }
+      next: { revalidate: options?.revalidate ?? 0 },
+      headers: apiKey ? { 'x-api-key': apiKey } : undefined
     });
 
     if (!res.ok) {

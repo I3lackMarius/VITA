@@ -46,6 +46,10 @@ Response format:
 { "ok": false, "error": { "message": "..." } }
 ```
 
+Authentication:
+
+- If `API_KEY` is set, pass it via `x-api-key` header (or `Authorization: Bearer <key>`).
+
 Endpoints:
 
 - `GET /status`
@@ -87,7 +91,7 @@ Base path: `/api/v1/finance`
 Endpoints:
 
 - `POST /transactions`
-- `GET /transactions?type=income|expense&from=YYYY-MM-DD&to=YYYY-MM-DD&limit=50`
+- `GET /transactions?type=income|expense&category=food&from=YYYY-MM-DD&to=YYYY-MM-DD&page=1&limit=50&sort=desc`
 - `GET /summary?range=MTD|YTD|LAST_MONTH`
 
 ## Tasks API
@@ -97,7 +101,7 @@ Base path: `/api/v1/tasks`
 Endpoints:
 
 - `POST /`
-- `GET /?completed=true|false&limit=50`
+- `GET /?completed=true|false&search=budget&dueFrom=YYYY-MM-DD&dueTo=YYYY-MM-DD&page=1&limit=50`
 - `PATCH /:id`
 
 ## Goals API
@@ -107,14 +111,28 @@ Base path: `/api/v1/goals`
 Endpoints:
 
 - `POST /`
-- `GET /`
+- `GET /?category=finanza&page=1&limit=50`
 - `PATCH /:id`
+
+## Alerts API
+
+Base path: `/api/v1/alerts`
+
+Endpoints:
+
+- `GET /?status=active|resolved&page=1&limit=50`
+- `PATCH /:id/resolve`
 
 ## Environment variables
 
 Backend:
 
 - `MONGO_URL` (default: `mongodb://mongo:27017/vita`)
+- `API_KEY` (optional, protects /api/v1/* when set)
+- `ALERT_FINANCE_RATIO` (default: 1.05)
+- `ALERT_TASKS_OVERDUE_THRESHOLD` (default: 1)
+- `ALERT_SYSTEM_ERROR_THRESHOLD` (default: 1)
+- `ALERT_PERSONAL_CHECKIN_GRACE_DAYS` (default: 0)
 
 Telemetry (optional):
 

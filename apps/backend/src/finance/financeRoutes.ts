@@ -42,10 +42,13 @@ router.post(
 router.get(
   '/transactions',
   asyncHandler(async (req, res) => {
-    const { type, from, to, limit } = req.query;
+    const { type, from, to, limit, page, category, sort } = req.query;
     const match: Record<string, unknown> = {};
     if (type === 'income' || type === 'expense') {
       match.type = type;
+    }
+    if (typeof category === 'string' && category.trim().length > 0) {
+      match.category = category.trim();
     }
     const fromDate = parseDateInput(from);
     const toDate = parseDateInput(to);
@@ -56,11 +59,28 @@ router.get(
       };
     }
     const limitValue = typeof limit === 'string' ? Number.parseInt(limit, 10) : 50;
-    const transactions = await FinanceModel.find(match)
-      .sort({ timestamp: -1 })
-      .limit(Number.isFinite(limitValue) ? Math.min(limitValue, 200) : 50)
-      .lean();
-    sendSuccess(res, { transactions });
+    const pageValue = typeof page === 'string' ? Number.parseInt(page, 10) : 1;
+    const safeLimit = Number.isFinite(limitValue) ? Math.min(Math.max(limitValue, 1), 200) : 50;
+    const safePage = Number.isFinite(pageValue) ? Math.max(pageValue, 1) : 1;
+    const sortDirection = sort === 'asc' ? 1 : -1;
+    const skip = (safePage - 1) * safeLimit;
+    const [transactions, total] = await Promise.all([
+      FinanceModel.find(match)
+        .sort({ timestamp: sortDirection })
+        .skip(skip)
+        .limit(safeLimit)
+        .lean(),
+      FinanceModel.countDocuments(match)
+    ]);
+    sendSuccess(res, {
+      transactions,
+      meta: {
+        page: safePage,
+        limit: safeLimit,
+        total,
+        pages: Math.ceil(total / safeLimit)
+      }
+    });
   })
 );
 

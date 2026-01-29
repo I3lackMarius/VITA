@@ -1,4 +1,12 @@
 import { fetchDashboard } from '../lib/api';
+import type {
+  DashboardStatus,
+  FinanceSnapshot,
+  TaskFocus,
+  GoalProgress,
+  PersonalState,
+  SystemInsights
+} from '../../../packages/shared/src/api';
 
 const STATUS_PATH = '/api/v1/dashboard/status';
 const FINANCE_PATH = '/api/v1/dashboard/finance-snapshot';
@@ -7,48 +15,9 @@ const GOALS_PATH = '/api/v1/dashboard/goal-progress';
 const PERSONAL_PATH = '/api/v1/dashboard/personal-state';
 const SYSTEM_PATH = '/api/v1/dashboard/system-insights';
 
-type StatusPayload = {
-  date: string;
-  week: string;
-  systemStatus: 'green' | 'yellow' | 'red';
-  alerts: { domain: string; message: string }[];
-};
-
-type FinancePayload = {
-  netWorth: number;
-  deltaMonth: number;
-  liquidity: number;
-  savingRate: number;
-  burnRate: number;
-  runwayMonths: number;
-  asOf: string;
-};
-
-type TasksPayload = {
-  tasks: { id: string; title: string; priority: 'high' | 'medium' | 'low'; dueDate?: string }[];
-  openCount: number;
-  overdueCount: number;
-};
-
-type GoalsPayload = {
-  goal: { id: string; name: string; progress: number; delta30d: number } | null;
-  nextAction: string | null;
-};
-
-type PersonalPayload = {
-  energy: number;
-  habit: { name: string; doneToday: boolean };
-  focusScore: number;
-};
-
-type SystemPayload = {
-  usage: { topSections: string[]; actionsCount: Record<string, number> };
-  performance: { homepageP95Ms: number | null; slowOperations: string[] };
-  errors: { count: number; byDomain: Record<string, number> };
-};
 
 async function StatusCard() {
-  const data = await fetchDashboard<StatusPayload>(STATUS_PATH);
+  const data = await fetchDashboard<DashboardStatus>(STATUS_PATH);
   if (!data) {
     return (
       <section className="card">
@@ -83,7 +52,7 @@ async function StatusCard() {
 }
 
 async function FinanceCard() {
-  const data = await fetchDashboard<FinancePayload>(FINANCE_PATH);
+  const data = await fetchDashboard<FinanceSnapshot>(FINANCE_PATH);
   if (!data) {
     return (
       <section className="card">
@@ -108,7 +77,7 @@ async function FinanceCard() {
 }
 
 async function TasksCard() {
-  const data = await fetchDashboard<TasksPayload>(TASKS_PATH);
+  const data = await fetchDashboard<TaskFocus>(TASKS_PATH);
   if (!data) {
     return (
       <section className="card">
@@ -140,7 +109,7 @@ async function TasksCard() {
 }
 
 async function GoalsCard() {
-  const data = await fetchDashboard<GoalsPayload>(GOALS_PATH);
+  const data = await fetchDashboard<GoalProgress>(GOALS_PATH);
   if (!data) {
     return (
       <section className="card">
@@ -167,7 +136,7 @@ async function GoalsCard() {
 }
 
 async function PersonalCard() {
-  const data = await fetchDashboard<PersonalPayload>(PERSONAL_PATH);
+  const data = await fetchDashboard<PersonalState>(PERSONAL_PATH);
   if (!data) {
     return (
       <section className="card">
@@ -191,7 +160,7 @@ async function PersonalCard() {
 }
 
 async function SystemCard() {
-  const data = await fetchDashboard<SystemPayload>(SYSTEM_PATH);
+  const data = await fetchDashboard<SystemInsights>(SYSTEM_PATH);
   if (!data) {
     return (
       <section className="card">

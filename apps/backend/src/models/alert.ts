@@ -11,6 +11,7 @@ export interface Alert extends Document {
   severity: AlertSeverity;
   status: AlertStatus;
   resolvedAt?: Date | null;
+  lastSeenAt?: Date | null;
   metadata?: Record<string, unknown>;
   createdAt: Date;
   updatedAt: Date;
@@ -24,6 +25,7 @@ const AlertSchema = new Schema<Alert>(
     severity: { type: String, enum: ['low', 'medium', 'high'], required: true },
     status: { type: String, enum: ['active', 'resolved'], required: true, index: true },
     resolvedAt: { type: Date, default: null },
+    lastSeenAt: { type: Date, default: null },
     metadata: { type: Schema.Types.Mixed }
   },
   { timestamps: true }
