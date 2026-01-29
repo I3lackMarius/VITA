@@ -1,0 +1,12 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "baseUrl": ".",
+    "paths": {
+      "@vita/shared": ["packages/shared/src"],
+      "@vita/telemetry": ["packages/telemetry/src"]
+    }
+  }
+}

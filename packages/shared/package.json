@@ -1,0 +1,18 @@
+{
+  "name": "@vita/shared",
+  "version": "1.0.0",
+  "description": "Shared types and constants for the VITA monorepo",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "author": "VITA",
+  "license": "MIT",
+  "devDependencies": {
+    "typescript": "^5.3.3"
+  }
+}

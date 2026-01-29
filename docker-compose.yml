@@ -1,0 +1,36 @@
+services:
+  mongo:
+    image: mongo:5.0
+    restart: always
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+
+  backend:
+    build:
+      context: .
+      dockerfile: apps/backend/Dockerfile
+    depends_on:
+      - mongo
+    environment:
+      - MONGO_URL=mongodb://mongo:27017/vita
+      - NODE_ENV=development
+    ports:
+      - "3001:3001"
+    volumes:
+      - ./:/usr/src/app
+      - /usr/src/app/apps/backend/node_modules
+      - /usr/src/app/packages/telemetry/node_modules
+    working_dir: /usr/src/app/apps/backend
+    command: npm run dev
+
+  # Placeholder for frontend service to be implemented in later phases
+  frontend:
+    image: node:18
+    command: echo "Frontend to be implemented in phase 5"
+    ports:
+      - "3000:3000"
+
+volumes:
+  mongo-data:
