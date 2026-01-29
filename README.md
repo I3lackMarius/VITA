@@ -70,6 +70,36 @@ Example:
 Invoke-RestMethod http://localhost:3001/api/v1/personal/state
 ```
 
+## Finance API
+
+Base path: `/api/v1/finance`
+
+Endpoints:
+
+- `POST /transactions`
+- `GET /transactions?type=income|expense&from=YYYY-MM-DD&to=YYYY-MM-DD&limit=50`
+- `GET /summary?range=MTD|YTD|LAST_MONTH`
+
+## Tasks API
+
+Base path: `/api/v1/tasks`
+
+Endpoints:
+
+- `POST /`
+- `GET /?completed=true|false&limit=50`
+- `PATCH /:id`
+
+## Goals API
+
+Base path: `/api/v1/goals`
+
+Endpoints:
+
+- `POST /`
+- `GET /`
+- `PATCH /:id`
+
 ## Environment variables
 
 Backend:

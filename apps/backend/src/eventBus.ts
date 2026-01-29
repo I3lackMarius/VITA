@@ -8,6 +8,8 @@ import { EventEmitter } from 'events';
 export type DomainEvent =
   | { type: 'finance:transactionCreated'; payload: any }
   | { type: 'tasks:taskCreated'; payload: any }
+  | { type: 'tasks:taskUpdated'; payload: any }
+  | { type: 'goals:goalCreated'; payload: any }
   | { type: 'goals:goalUpdated'; payload: any }
   | { type: 'system:heartbeat'; payload: any };
 
